@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Data - P Block Project</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-bar">
+    <div class="container header-inner">
+      <span class="brand"><img src="assets/logo.svg" alt="P Block Project" width="126" height="43"></span>
+      <nav class="site-nav" aria-label="Primary menu">
+        <span>About</span>
+        <span class="is-current">Live Data</span>
+        <span>Team</span>
+        <span>Updates</span>
+        <span>Funders</span>
+        <span>Project Framework</span>
+      </nav>
+      <span class="btn">Contact us</span>
+    </div>
+  </div>
+</header>
+
+<section class="page-banner">
+  <div class="container banner-inner">
+    <h1>Live Data</h1>
+    <p>How the air in P Block compares with the proposed indoor air quality standard, room by room.</p>
+  </div>
+</section>
+
+<div class="container subnav">
+  <nav class="pill-tabs" aria-label="Live data sections">
+    <a href="#/overview" data-nav="overview">Building</a>
+    <a href="#/level/8" data-nav="level">Levels</a>
+    <span class="sep" id="level-sep" hidden></span>
+    <span class="level-links" id="level-nav" role="group" aria-label="Choose level" hidden></span>
+  </nav>
+  <span class="updated" id="updated"></span>
+</div>
+
+<main id="view" class="container" tabindex="-1"></main>
+
+<div class="container disclaimer">
+  <p>Illustrative mock-up for discussion, not a live service. All readings are simulated. Monitor rooms on levels 7 and 8 come from the deployment list (9 Dec 2026); locations on other levels are assumed. Limits follow the proposed indoor air quality standard: <a href="https://pblockproject.com/about/" target="_blank" rel="noopener">read about the standard on pblockproject.com</a>.</p>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <span class="brand"><img src="assets/logo.svg" alt="P Block Project" width="120" height="41"></span>
+        <nav class="footer-nav" aria-label="Footer menu">
+          <span>About</span><span>Live Data</span><span>Team</span><span>Updates</span><span>Funders</span><span>Project Framework</span>
+        </nav>
+      </div>
+      <span class="btn">Contact us</span>
+    </div>
+    <hr>
+    <div class="footer-bottom">
+      <p>Copyright © Pblock | Website by <span class="u">Vesanique</span></p>
+      <span class="social" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.02c0-1.2-.02-2.74-1.67-2.74-1.67 0-1.93 1.3-1.93 2.65V21h-4z"/></svg></span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">3D digital twin</h2>
+    <p>A future option: open the same live readings inside the P Block digital twin being built by the Digital Engineering team. It sits alongside the floor plans rather than replacing them.</p>
+    <p class="muted">Not part of this prototype.</p>
+    <button type="button" class="btn" data-close>Close</button>
+  </div>
+</div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="data.js?v=20261209"></script>
+<script src="app.js?v=20261209"></script>
+</body>
+</html>
