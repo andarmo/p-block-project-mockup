@@ -83,12 +83,21 @@
   }
 
   /* ---------- drawing: orthographic projection, faces painted back to front ---------- */
-  let scene, cv, ctx, faces = [], zMid = 18;
+  let scene, cv, ctx, faces = [], zMid = 18, off = [0, 0], span = 0;
+  /** Centre and size of each level's rooms, so a chosen level is drawn centred and filling the view. */
+  const LEVEL_FIT = {};
+  ROOMS.forEach((r) => { const b = LEVEL_FIT[r.level] ||= [1e9, 1e9, -1e9, -1e9]; r.p.forEach(([x, y]) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }); });
+  Object.entries(LEVEL_FIT).forEach(([lv, b]) => {
+    const c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+    const rad = Math.max(...ROOMS.filter((r) => r.level === lv).flatMap((r) => r.p.map(([x, y]) => Math.hypot(x - c[0], y - c[1]))));
+    LEVEL_FIT[lv] = { c, span: rad * 2 };
+  });
   const levelZ = (r) => (state.spread ? r.z + LEVELS.indexOf(r.level) * 6 : r.z);
   function project(x, y, z) {
+    x -= off[0]; y -= off[1];
     const c = Math.cos(state.yaw), s = Math.sin(state.yaw), xr = x * c - y * s, yr = x * s + y * c;
     const ct = Math.cos(state.tilt), st = Math.sin(state.tilt);
-    const W = cv.clientWidth, H = cv.clientHeight, k = (Math.min(W, H * 1.25) / 135) * state.zoom * (state.level ? 1.35 : 1);
+    const W = cv.clientWidth, H = cv.clientHeight, k = (Math.min(W, H * 1.25) / (span ? span * 1.08 : 135)) * state.zoom;
     return [W / 2 + xr * k, H / 2 + (-yr * ct - (z - zMid) * st) * k, -yr * st + z * ct];
   }
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`; };
@@ -99,6 +108,8 @@
     ctx.clearRect(0, 0, W, H);
     const one = sel && ROOMS.find((r) => r.level === sel);
     zMid = one ? levelZ(one) + 1.2 : state.spread ? 30 : 18;
+    const fit = sel && LEVEL_FIT[sel];   // a chosen level: centre on its own rooms and fill the view
+    off = fit ? fit.c : [0, 0]; span = fit ? fit.span : 0;
     faces = [];
     ROOMS.forEach((r) => {
       if (sel && r.level !== sel) return;   // a chosen level is shown on its own
