@@ -11,7 +11,7 @@
 <header class="site-header">
   <div class="header-bar">
     <div class="container header-inner">
-      <span class="brand"><img src="assets/logo.svg" alt="P Block Project" width="126" height="43"></span>
+      <a class="brand" href="#/overview" aria-label="P Block Project – back to the start"><img src="assets/logo.svg" alt="P Block Project" width="126" height="43"></a>
       <nav class="site-nav" aria-label="Primary menu">
         <span>About</span>
         <span class="is-current">Live Data</span>
@@ -21,6 +21,7 @@
         <span>Project Framework</span>
       </nav>
       <span class="btn">Contact us</span>
+      <span class="burger" aria-hidden="true"><i></i></span>
     </div>
   </div>
 </header>
@@ -76,8 +77,9 @@
   </div>
 </div>
 <div class="tooltip" id="tooltip" hidden></div>
+<div class="dot-card" id="dot-card" role="dialog" aria-label="Room details" hidden></div>
 
-<script src="data.js?v=20261209"></script>
-<script src="app.js?v=20261209"></script>
+<script src="data.js?v=20261210"></script>
+<script src="app.js?v=20261210"></script>
 </body>
 </html>

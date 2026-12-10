@@ -1,8 +1,9 @@
-/* P Block Live Data – Prototype 3. Plain JS, no dependencies. All data simulated. */
+/* P Block Live Data – Prototype 4. Plain JS, no dependencies. All data simulated. */
 const DATA = window.PBLOCK_DATA;
 const NOW = DATA.now;
 const LEVELS = [8, 7, 6, 5, 4, 3, 2, 1];
-const state = { metric: "co2", levelMetric: "co2", period: "today" };
+const state = { metric: "co2", levelMetric: "co2", period: "today", mview: "list", zoom: false };
+const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 const STANDARD_METRICS = ["co2", "pm25", "co"]; // measures with a limit in the proposed standard
 
 // Proposed IAQ standard (Morawska et al., Science 2024; pblockproject.com/about Table 1)
@@ -10,7 +11,7 @@ const METRICS = {
   co2: { label: "CO₂", unit: "ppm", decimals: 0, limit: 800, window: 1, note: "" },
   pm25: { label: "PM2.5", unit: "µg/m³", decimals: 1, limit: 15, window: 6, note: "1-hour average" },
   co: { label: "CO", unit: "mg/m³", decimals: 1, limit: 10, window: 48, note: "8-hour average" },
-  temp: { label: "Temperature", unit: "°C", decimals: 1, window: 1, note: "" },
+  temp: { label: "Temperature", short: "Temp.", unit: "°C", decimals: 1, window: 1, note: "" },
   rh: { label: "Humidity", unit: "%", decimals: 0, window: 1, note: "" },
 };
 const STATUS = {
@@ -81,8 +82,8 @@ function legendChips(counts) {
 const PERIODS = {
   today: { label: "Today", from: 144, to: NOW },
   yesterday: { label: "Yesterday", from: 0, to: 143 },
-  week: { label: "Last 7 days", from: 0, to: NOW },
-  month: { label: "Last month", from: 0, to: NOW },
+  week: { label: "Last 7 days", short: "7 days", from: 0, to: NOW },
+  month: { label: "Last month", short: "Month", from: 0, to: NOW },
 };
 const OCCUPIED_FROM = 7, OCCUPIED_TO = 19; // assumed occupied hours (no people counting yet)
 const isOccupied = (i) => { const h = +DATA.times[i].slice(0, 2); return h >= OCCUPIED_FROM && h < OCCUPIED_TO; };
@@ -173,10 +174,10 @@ function viewOverview() {
   const levelTabs = STANDARD_METRICS.map((k) =>
     `<button type="button" data-level-metric="${k}" class="${k === key ? "is-active" : ""}">${METRICS[k].label}</button>`).join("");
   const periodTabs = Object.entries(PERIODS).map(([k, p]) =>
-    `<button type="button" data-period="${k}" class="${k === state.period ? "is-active" : ""}">${p.label}</button>`).join("");
+    `<button type="button" data-period="${k}" class="${k === state.period ? "is-active" : ""}">${p.short ? `<span class="lbl-full">${p.label}</span><span class="lbl-short">${p.short}</span>` : p.label}</button>`).join("");
   return `
   <div class="section-head"><h2><span class="section-num">01</span>General overview</h2>
-    <div class="metric-tabs period-tabs" role="group" aria-label="Time period">${periodTabs}</div></div>
+    <div class="metric-tabs period-tabs fit-row" role="group" aria-label="Time period">${periodTabs}</div></div>
   ${verdictCard(period)}
   <div class="grid grid-4">
     ${kpi("co2", "CO₂ · ventilation", "Every monitor measures CO₂.")}
@@ -200,7 +201,7 @@ function viewLevel(level) {
     if (!hasMetric(m, key)) return `<a class="dot small s-none" href="#/space/${m.id}" style="left:${m.x}%;top:${m.y}%" aria-label="Room ${m.room}: not measured"></a>`;
     const value = valueAt(m, key);
     const status = statusOf(key, value);
-    return `<a class="dot s-${status}" href="#/space/${m.id}" style="left:${m.x}%;top:${m.y}%"
+    return `<a class="dot s-${status}" href="#/space/${m.id}" data-dot="${m.id}" style="left:${m.x}%;top:${m.y}%"
       aria-label="Room ${m.room}: ${value == null ? "offline" : `${fmt(value, METRICS[key].decimals)} ${METRICS[key].unit}, ${STATUS[status].label}`}">${value == null ? "off" : fmt(value, METRICS[key].decimals)}</a>`;
   }).join("");
   const rows = monitors.map((m) => {
@@ -210,19 +211,85 @@ function viewLevel(level) {
     return `<a class="space-row" href="#/space/${m.id}"><span>Room ${m.room} <span class="muted small">· ${m.use}</span><br>${measured ? chip(status) : `<span class="muted small">Not measured</span>`}</span>
       <span class="val">${measured ? fmt(value, METRICS[key].decimals) : ""}</span></a>`;
   }).join("");
-  const metricTabs = Object.entries(METRICS).map(([k, m]) => `<button type="button" data-metric="${k}" class="${k === key ? "is-active" : ""}"${hasMetricOnLevel(level, k) ? "" : ` disabled title="No ${m.label} monitors on this level"`}>${m.label}</button>`).join("");
+  const metricTabs = Object.entries(METRICS).map(([k, m]) => `<button type="button" data-metric="${k}" class="${k === key ? "is-active" : ""}"${hasMetricOnLevel(level, k) ? "" : ` disabled title="No ${m.label} monitors on this level"`}>${m.short ? `<span class="lbl-full">${m.label}</span><span class="lbl-short">${m.short}</span>` : m.label}</button>`).join("");
   const legend = METRICS[key].limit != null
     ? STATUS_ORDER.map((k) => chip(k)).join("") + `<span class="chip"><i class="none-dot"></i>Not measured here</span>`
     : `${chip("info")} <span class="muted small">Comfort information only; the proposed standard sets no limit.</span>`;
   return `
+  ${levelStrip(level, key)}
   <div class="level-head"><h1>Level ${level} <span>· ${METRICS[key].label}${METRICS[key].note ? ` (${METRICS[key].note})` : ""}, ${METRICS[key].unit}</span></h1></div>
-  <div class="metric-tabs" role="group" aria-label="Measure">${metricTabs}</div>
+  <div class="metric-tabs scroll-x" role="group" aria-label="Measure">${metricTabs}</div>
+  ${levelSummary(level, key)}
+  <div class="seg m-only" role="group" aria-label="Show as">${["list", "plan"].map((v) =>
+    `<button type="button" data-mview="${v}" class="${state.mview === v ? "is-active" : ""}">${v === "list" ? "List" : "Plan"}</button>`).join("")}</div>
+  <div class="level-body mview-${state.mview}">
+  ${groupedList(monitors, key)}
   <div class="level-layout">
-    <div><div class="plan-wrap"><div class="plan"><img src="assets/levels/level-${level}.png" alt="Level ${level} floor plan">${dots}</div></div>
+    <div><div class="plan-wrap${state.zoom ? " zoomed" : ""}"><button type="button" class="zoom-btn m-only" data-zoom>${state.zoom ? "Fit to screen" : "⤢ Zoom in"}</button><div class="plan"><img src="assets/levels/level-${level}.png" alt="Level ${level} floor plan">${dots}</div></div>
       <div class="legend small" style="margin-top:12px">${legend}</div>
       <p class="muted small">${level >= 7 ? "Rooms from the monitor deployment list (9 Dec 2026). Position within each room and space use are approximate." : "Monitor positions are assumed for this prototype."}</p></div>
-    <div class="card" style="padding:12px"><div class="zone-head">${monitors.length} monitors</div><div class="space-list">${rows}</div></div>
-  </div>`;
+    <div class="card desk-list" style="padding:12px"><div class="zone-head">${monitors.length} monitors</div><div class="space-list">${rows}</div></div>
+  </div></div>`;
+}
+
+/* ---------- phone-only parts of the level view ---------- */
+const WORST = ["critical", "warning", "offline", "good"];
+/** Worst current status on a level for one measure (offline only if nothing else reports). */
+function levelStatusNow(level, key) {
+  if (METRICS[key].limit == null) return "info";
+  const states = monitorsOn(level).filter((m) => hasMetric(m, key)).map((m) => statusOf(key, valueAt(m, key)));
+  if (!states.length) return "none";
+  return ["critical", "warning", "good", "offline"].find((s) => states.includes(s));
+}
+
+function levelStrip(level, key) {
+  return `<nav class="level-strip m-only" aria-label="Choose level">${LEVELS.map((l) =>
+    `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}"${l === level ? ' aria-current="page"' : ""}>L${l}<i class="lvl-bar st-${levelStatusNow(l, key)}"></i></a>`).join("")}</nav>`;
+}
+
+function levelSummary(level, key) {
+  const monitors = monitorsOn(level).filter((m) => hasMetric(m, key));
+  if (METRICS[key].limit == null) {
+    return `<div class="lsum m-only"><div class="muted small">${monitors.length} monitors · last updated ${DATA.times[NOW]}</div>
+      <div class="small">Comfort information only; the proposed standard sets no limit.</div></div>`;
+  }
+  const s = timeShares(monitors, key, PERIODS.today);
+  return `<div class="lsum m-only"><div class="small muted">Level ${level} · ${METRICS[key].label} · today</div>
+    <div class="verdict-value">${metPct(s)}%<small> meets standard</small></div>${timeMeter(s)}
+    <div class="muted small">${monitors.length} monitors · last updated ${DATA.times[NOW]}</div></div>`;
+}
+
+/** Phone list: rooms grouped by current status, worst first. */
+function groupedList(monitors, key) {
+  const hasLimit = METRICS[key].limit != null;
+  const groups = hasLimit ? [...WORST, "none"] : ["info", "offline", "none"];
+  const statusFor = (m) => (!hasMetric(m, key) ? "none" : statusOf(key, valueAt(m, key)));
+  const title = (g) => (g === "none" ? "Not measured here" : g === "info" ? "Readings" : STATUS[g].label);
+  return `<div class="m-list m-only">${groups.map((g) => {
+    const list = monitors.filter((m) => statusFor(m) === g)
+      .sort((a, b) => (valueAt(b, key) ?? -1) - (valueAt(a, key) ?? -1));
+    if (!list.length) return "";
+    return `<div class="grp">${title(g)} · ${list.length}</div><div class="rlist">${list.map((m) => {
+      const v = valueAt(m, key);
+      return `<a class="rrow" href="#/space/${m.id}"><span><i class="st st-${g}"></i>${m.room} <small>· ${m.use}</small></span>
+        <b>${g === "none" ? "" : fmt(v, METRICS[key].decimals)} <span aria-hidden="true">›</span></b></a>`;
+    }).join("")}</div>`;
+  }).join("")}</div>`;
+}
+
+/** Card shown when a plan marker is tapped on a phone. */
+function showDotCard(id) {
+  const m = DATA.monitors.find((x) => x.id === id);
+  const key = state.metric;
+  const v = valueAt(m, key);
+  const status = statusOf(key, v);
+  const card = $("#dot-card");
+  card.innerHTML = `<button type="button" class="dc-close" data-dot-close aria-label="Close">×</button>
+    <div class="dc-room">Room ${m.room} <span class="muted small">· ${m.use}</span></div>
+    <div class="verdict-value">${v == null ? "–" : fmt(v, METRICS[key].decimals)}<small> ${METRICS[key].unit} ${METRICS[key].label}</small></div>
+    ${chip(status)}
+    <a class="btn dc-open" href="#/space/${m.id}">Open room</a>`;
+  card.hidden = false;
 }
 
 function statCard(m, key) {
@@ -321,6 +388,11 @@ function render() {
   levelNav.hidden = $("#level-sep").hidden = route !== "level";
   levelNav.innerHTML = route === "level" ? [...LEVELS].reverse().map((l) =>
     `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}">L${l}</a>`).join("") : "";
+  $("#dot-card").hidden = true;
+  document.querySelectorAll(".scroll-x, .level-strip").forEach((row) => {
+    const mark = () => row.classList.toggle("has-more", row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+    mark(); row.addEventListener("scroll", mark, { passive: true });
+  });
   $("#updated").textContent = `Last updated ${DATA.times[NOW]}`;
   bindCharts();
 }
@@ -336,10 +408,18 @@ document.addEventListener("click", (event) => {
   if (levelMetric) { state.levelMetric = levelMetric.dataset.levelMetric; render(); }
   const period = event.target.closest("[data-period]");
   if (period) { state.period = period.dataset.period; render(); }
+  if (event.target.closest(".site-header .brand")) window.scrollTo({ top: 0, behavior: "smooth" }); // same page: hashchange does not fire
+  const mview = event.target.closest("[data-mview]");
+  if (mview) { state.mview = mview.dataset.mview; render(); }
+  if (event.target.closest("[data-zoom]")) { state.zoom = !state.zoom; render(); }
+  const dot = event.target.closest("[data-dot]");
+  if (dot && isPhone()) { event.preventDefault(); showDotCard(dot.dataset.dot); return; }
+  if (event.target.closest("[data-dot-close]")) $("#dot-card").hidden = true;
   const opener = event.target.closest("[data-open-modal]");
   if (opener) document.getElementById(opener.dataset.openModal).hidden = false;
   const modal = event.target.closest(".modal");
   if (modal && (event.target.closest("[data-close]") || event.target === modal)) modal.hidden = true;
 });
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("resize", () => document.querySelectorAll(".scroll-x, .level-strip").forEach((row) => row.dispatchEvent(new Event("scroll"))));
 render();
