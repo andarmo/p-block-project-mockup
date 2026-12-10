@@ -1,9 +1,11 @@
-"""Build data.js for Prototype 2: a simulated working day across P Block levels 1–8.
+"""Build data.js for Prototype 5 from the AirGradient export of 3–10 Dec 2026 (1-minute readings).
 
-The 17 real AirGradient monitors (5–6 Dec 2026 export) give the measured baseline.
-On top of it the script adds an illustrative occupancy pattern, plus fictitious
-monitors on levels 1–7 that reuse those baselines. Everything shown is SIMULATED
-and every location is ASSUMED. Monitor 1–3 (lab test devices) are excluded.
+Levels 7–8: REAL readings of the deployed monitors, as 10-minute means (level 8 from 3 Dec, level 7 from
+its installation on 9 Dec; "since" marks the first slot with data). Short gaps (up to 20 min) are filled;
+longer gaps stay empty and show as offline.
+Levels 1–6: fictitious monitors in assumed rooms, SIMULATED with a weekday occupancy pattern on top of
+a real background level (weekends unoccupied). Monitor 1–3 (lab test devices) and A45 (no room) are excluded.
+The previous 2-day version is kept as build_data_2day.py.
 
 Usage: python build_data.py <path-to-csv> <output data.js>
 """
@@ -15,9 +17,9 @@ import sys
 import pandas as pd
 
 SLOT_MINUTES = 10
-GRID_START = "2026-12-05 00:00"
-GRID_END = "2026-12-06 23:50"
-NOW_INDEX = 144 + 86  # Day 2, 14:20: the "last updated" moment shown in the dashboard
+GRID_START = "2026-12-03 00:00"
+GRID_END = "2026-12-10 23:50"
+NOW_INDEX = None  # set in main(): the last slot where nearly every real monitor has reported
 TEST_DEVICES = {"monitor 1", "monitor 2", "monitor 3"}
 
 # Crop box of each level plan in the 2296-px-wide preview of the PDF render
@@ -29,7 +31,7 @@ CROPS = {1: (640, 210, 2060, 1445), 2: (535, 205, 2060, 1445), 3: (600, 455, 206
 # (level, room, use, monitor kind, x, y in preview px, baseline monitor id or None for its own data)
 # kind: A = CO2 only, B = CO2 + PM2.5, C = CO2 + PM2.5 + CO.
 # Levels 7-8: real monitor ids and rooms from QUT_AirGradient_Device_deploy_List_9Dec2026.xlsx; x, y = room label
-# position in the PDF plan; space use is assumed. Level 7 was deployed on 9 Dec 2026, so its readings are simulated.
+# position in the PDF plan; space use is assumed. Level 7 was deployed on 9 Dec 2026.
 # A45-5124 has data in the 5-6 Dec export but no room in the list, so it is left off the plan.
 MONITORS = [
     (8, "P803", "Open-plan office", "B3-b2ac", 940, 1114, "open_kitchen"),
@@ -101,8 +103,8 @@ MONITORS = [
     (1, "100", "Lift lobby", "A", 1460, 930, "foyer"),
 ]
 
-# Monitors shown as offline at NOW_INDEX (no data for the last ~2 hours).
-OFFLINE = {(8, "P830"), (5, "504"), (3, "333")}
+# Fictitious monitors shown as offline at NOW_INDEX (no data for the last ~2 hours). Real monitors show their real state.
+OFFLINE = {(5, "504"), (3, "333")}
 
 CO2_PEAK_RISE = {"office": (150, 300), "open": (250, 420), "open_kitchen": (300, 420), "meeting": (400, 620),
                  "lecture": (420, 680), "foyer": (120, 220), "carpark": (40, 90)}
@@ -114,14 +116,21 @@ def load_measured(csv_path):
     """Return the time grid and {monitor_id: DataFrame of 10-min means on the grid}."""
     frame = pd.read_csv(csv_path)
     frame = frame[~frame["Location Name"].isin(TEST_DEVICES)]
-    frame["time"] = pd.to_datetime(frame["Local Date/Time"]).dt.floor(f"{SLOT_MINUTES}min")
+    frame["time"] = pd.to_datetime(frame["Local Date/Time"], dayfirst=True).dt.floor(f"{SLOT_MINUTES}min")
     frame = frame.rename(columns=CSV_COLUMNS)
     grid = pd.date_range(GRID_START, GRID_END, freq=f"{SLOT_MINUTES}min")
     per_monitor = {}
     for monitor_id, group in frame.groupby("Location Name"):
         means = group.groupby("time")[list(CSV_COLUMNS.values())].mean().reindex(grid)
-        per_monitor[monitor_id] = means.interpolate(limit_direction="both")
+        per_monitor[monitor_id] = means.interpolate(limit=2, limit_area="inside")   # fill gaps up to 20 min only
     return grid, per_monitor
+
+
+def background(frame):
+    """Unoccupied background of a real monitor: CO2 at its daily 10th percentile, real temperature and humidity."""
+    base = frame.copy()
+    base["co2"] = base["co2"].groupby(base.index.normalize()).transform(lambda v: v.quantile(0.1))
+    return base.ffill().bfill()
 
 
 def occupancy(use, hour):
@@ -144,7 +153,7 @@ def occupancy(use, hour):
 
 
 def simulate(use, kind, base, grid, rng):
-    """Layer an occupancy pattern on a measured baseline; returns series by measure."""
+    """Layer an occupancy pattern on a measured baseline; returns series by measure. Weekends are unoccupied."""
     peak_rise = rng.uniform(*CO2_PEAK_RISE[use])
     offset_temp = rng.uniform(-0.8, 0.8)
     series = {"co2": [], "temp": [], "rh": []}
@@ -155,7 +164,7 @@ def simulate(use, kind, base, grid, rng):
     rise = 0.0
     for idx, slot in enumerate(grid):
         hour = slot.hour + slot.minute / 60
-        occ = occupancy(use, hour)
+        occ = occupancy(use, hour) if slot.weekday() < 5 else 0.0
         rise += (peak_rise * occ - rise) * 0.35
         row = base.iloc[idx]
         series["co2"].append(round(row["co2"] + rise + rng.gauss(0, 6), 1))
@@ -185,28 +194,47 @@ def to_percent(level, x, y):
     return round((x - left) / (right - left) * 100, 2), round((y - top) / (bottom - top) * 100, 2)
 
 
+def real_series(kind, frame):
+    """Real 10-minute means; PM2.5 only for B/C monitors (A-type have no PM sensor)."""
+    keys = ["co2", "temp", "rh"] + (["pm25"] if kind in "BC" else [])
+    return {key: [None if pd.isna(v) else round(float(v), 1 if key in ("co2", "rh") else 2) for v in frame[key]] for key in keys}
+
+
 def main(csv_path, out_path):
+    global NOW_INDEX
     grid, measured = load_measured(csv_path)
-    real_ids = sorted(measured)
+    real = [m for m in MONITORS if m[3] in measured]
+    # "Now": the last slot where at least 90 % of the real monitors have a reading
+    have = [sum(not pd.isna(measured[m[3]]["co2"].iloc[i]) for m in real) for i in range(len(grid))]
+    NOW_INDEX = max(i for i, n in enumerate(have) if n >= 0.9 * len(real))
+    l8_ids = sorted(m[3] for m in real if m[0] == 8)
     rng = random.Random(7)
     monitors = []
     for number, (level, room, use_label, source, x, y, use) in enumerate(MONITORS):
+        since = 0
         if source in measured:
-            monitor_id, kind, base = source, source[0], measured[source]
+            monitor_id, kind = source, source[0]
+            series = real_series(kind, measured[source])
+            since = next(i for i, v in enumerate(series["co2"]) if v is not None)
         else:
             kind = source[0]
-            base = measured[real_ids[number % len(real_ids)]]
+            base = background(measured[l8_ids[number % len(l8_ids)]])
             monitor_id = source if "-" in source else f"{kind}{level}-{rng.randrange(16**4):04x}"
-        series = simulate(use, kind, base, grid, rng)
-        if (level, room) in OFFLINE:
-            blank_before_now(series)
+            series = simulate(use, kind, base, grid, rng)
+            if (level, room) in OFFLINE:
+                blank_before_now(series)
+        for values in series.values():   # nothing after "now"
+            for idx in range(NOW_INDEX + 1, len(values)):
+                values[idx] = None
         px, py = to_percent(level, x, y)
         monitors.append({"id": monitor_id, "kind": kind, "level": level, "room": room, "use": use_label,
-                         "x": px, "y": py, "real": source in measured, "series": series})
-    payload = {"slotMinutes": SLOT_MINUTES, "now": NOW_INDEX,
+                         "x": px, "y": py, "real": source in measured, "since": since, "series": series})
+    days = pd.date_range(GRID_START[:10], GRID_END[:10])
+    payload = {"slotMinutes": SLOT_MINUTES, "now": NOW_INDEX, "start": GRID_START[:10],
+               "days": [f"{d:%a} {d.day} {d:%b}" for d in days], "weekend": [d.weekday() >= 5 for d in days],
                "times": [slot.strftime("%H:%M") for slot in grid], "monitors": monitors}
     with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write("// Generated by scripts/build_data.py. Simulated data; do not edit by hand.\n")
+        handle.write("// Generated by scripts/build_data.py from the AirGradient export of 3-10 Dec 2026: levels 7-8 real, levels 1-6 simulated.\n")
         handle.write("window.PBLOCK_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n")
 
 

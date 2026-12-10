@@ -369,7 +369,7 @@ ul.notes { line-height: 1.6; padding-left: 20px; }
 .v3d .controls button, .v3d .back3d { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--navy); }
 .v3d .controls button.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
 .v3d .back3d { position: absolute; left: 16px; top: 16px; padding: 9px 18px; font-size: .95rem; box-shadow: 0 4px 16px rgba(21, 25, 52, .1); }
-.v3d .scene:not(.floor-mode) .back3d, .v3d .floor-mode .controls, .v3d .scene:not(.floor-mode) .zoomctl, .v3d .scene:not(.floor-mode) .floor-title { display: none; }
+.v3d .scene:not(.floor-mode) .back3d, .v3d .floor-mode .controls, .v3d .scene:not(.floor-mode) .floor-title { display: none; }
 .v3d .zoomctl { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
 .v3d .zoomctl button { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-size: 1.2rem; color: var(--navy); cursor: pointer; box-shadow: 0 4px 16px rgba(21, 25, 52, .08); }
 .v3d .zoomctl button[data-3d-fit] { font-size: .7rem; }
@@ -401,3 +401,45 @@ ul.notes { line-height: 1.6; padding-left: 20px; }
 }
 .v3d .p-info { background: var(--navy-soft); }
 .v3d-head .metric-tabs { margin: 0 0 16px; }
+/* 3D view drawn from the building model (canvas) */
+.v3d .cv3d { display: block; width: 100%; height: 100%; }
+.v3d .scene:not(.floor-mode) .floor-title:not(:empty) { display: block; }
+.v3d .floor-title:empty { display: none; }
+.v3d .scene .zoomctl { display: flex; }
+.tip3d { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: .85rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(21, 25, 52, .12); white-space: nowrap; z-index: 2; }
+.panel3d .lvl-buttons button.all { grid-column: span 6; }
+.find3d { display: flex; gap: 6px; margin-bottom: 10px; }
+.find3d input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .88rem; }
+.find3d button { border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
+.find-msg { margin: -2px 0 10px; }
+.panel3d .seg.list3d { display: flex; margin: 8px 0 10px; }
+.panel3d .seg.list3d { border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.panel3d .seg.list3d button { flex: 1; border: 0; background: none; font: inherit; font-size: .85rem; padding: 6px; border-radius: 999px; color: var(--navy); cursor: pointer; }
+.panel3d .seg.list3d button.is-active { background: var(--navy); color: #fff; }
+.rooms3d { position: relative; }
+
+/* Levels page: room finder, all rooms, found room on the plan */
+.room-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 4px 0 12px; }
+.find-room { display: flex; gap: 6px; flex: 0 1 340px; }
+.find-room input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .9rem; }
+.find-room button { border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: .88rem; cursor: pointer; }
+.room-tools .room-seg { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0; }
+.room-tools .room-seg button { border: 0; background: none; font: inherit; font-size: .88rem; padding: 6px 14px; border-radius: 999px; color: var(--navy); cursor: pointer; }
+.room-tools .room-seg button.is-active { background: var(--navy); color: #fff; }
+.find-msg { margin: -4px 0 12px; color: var(--navy); }
+.space-row.no-monitor, .rrow.no-monitor { cursor: pointer; color: var(--muted); }
+.space-row.focus, .rrow.focus { background: var(--bg-soft); box-shadow: inset 3px 0 0 var(--navy); }
+.room-pin { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--navy); border-radius: 50%; box-shadow: 0 0 0 4px rgba(255, 255, 255, .85); pointer-events: none; z-index: 4; animation: roompin 1.6s ease-out 2; }
+.room-pin span { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--navy); color: #fff; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+@keyframes roompin { 0% { box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 0 4px rgba(21,25,52,.5); } 100% { box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 0 0 22px rgba(21,25,52,0); } }
+@media (max-width: 700px) {
+  .room-tools { flex-direction: column; align-items: stretch; }
+  .find-room { flex: none; }
+  .room-tools .room-seg button { flex: 1; padding: 7px 8px; }
+  .level-layout .empty-list { display: block; }
+}
+/* period buttons top right of the page title, as on Building */
+.level-head .period-tabs { margin: 0; }
+.level-head + .metric-tabs + .shown-caption, .shown-caption { margin: 0 0 12px; }
+@media (max-width: 760px) { .level-head .period-tabs { width: 100%; flex-wrap: nowrap; gap: 6px; } }
+@media (min-width: 761px) { .level-head:has(.period-tabs) { flex-wrap: nowrap; align-items: flex-start; } .level-head:has(.period-tabs) h1 { min-width: 0; } .level-head .period-tabs { flex-shrink: 0; margin-top: 8px; } }
