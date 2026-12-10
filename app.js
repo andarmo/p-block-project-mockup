@@ -1,7 +1,9 @@
 /* P Block Live Data – Prototype 5. Plain JS, no dependencies. All data simulated. */
 const DATA = window.PBLOCK_DATA;
 const NOW = DATA.now;
-const LEVELS = [8, 7, 6, 5, 4, 3, 2, 1];
+const LEVELS = ["11", "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "B"]; // top to bottom; B = basement, 11 = roof
+const lvlShort = (l) => (l === "B" ? "B" : `L${l}`);
+const lvlName = (l) => (l === "B" ? "Basement" : l === "11" ? "Level 11 (roof)" : `Level ${l}`);
 const state = { metric: "co2", levelMetric: "co2", period: "today", mview: "list", zoom: false };
 const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
 const STANDARD_METRICS = ["co2", "pm25", "co"]; // measures with a limit in the proposed standard
@@ -25,7 +27,7 @@ const STATUS_ORDER = ["good", "warning", "critical", "offline"];
 
 const $ = (sel) => document.querySelector(sel);
 const fmt = (value, decimals) => (value == null ? "–" : value.toFixed(decimals));
-const monitorsOn = (level) => DATA.monitors.filter((m) => m.level === level);
+const monitorsOn = (level) => DATA.monitors.filter((m) => String(m.level) === String(level));
 const hasMetric = (m, key) => key in m.series;
 
 /* ---------- values and status ---------- */
@@ -163,11 +165,11 @@ function viewOverview() {
     const monitors = monitorsOn(level).filter((m) => hasMetric(m, key));
     const count = `${monitors.length} monitor${monitors.length === 1 ? "" : "s"}`;
     if (!monitors.length) {
-      return `<a class="level-row" href="#/level/${level}"><span class="level-num">L${level}</span>${meter({ good: 0, warning: 0, critical: 0, offline: 0 })}
+      return `<a class="level-row" href="#/level/${level}"><span class="level-num">${lvlShort(level)}</span>${meter({ good: 0, warning: 0, critical: 0, offline: 0 })}
         <span class="small muted">0 monitors</span><span class="small muted">No ${label} monitors on this level</span><span aria-hidden="true">→</span></a>`;
     }
     const s = timeShares(monitors, key, period);
-    return `<a class="level-row" href="#/level/${level}"><span class="level-num">L${level}</span>
+    return `<a class="level-row" href="#/level/${level}"><span class="level-num">${lvlShort(level)}</span>
       <span class="level-meter">${timeMeter(s)}</span><span class="small">${count}</span>
       <span class="small muted">${metPct(s)}% meets ${label} standard</span><span aria-hidden="true">→</span></a>`;
   }).join("");
@@ -197,6 +199,7 @@ function viewOverview() {
 function viewLevel(level) {
   const key = state.metric;
   const monitors = monitorsOn(level);
+  if (!monitors.length) return viewEmptyLevel(level, key);
   const dots = monitors.map((m) => {
     if (!hasMetric(m, key)) return `<a class="dot small s-none" href="#/space/${m.id}" style="left:${m.x}%;top:${m.y}%" aria-label="Room ${m.room}: not measured"></a>`;
     const value = valueAt(m, key);
@@ -217,7 +220,7 @@ function viewLevel(level) {
     : `${chip("info")} <span class="muted small">Comfort information only; the proposed standard sets no limit.</span>`;
   return `
   ${levelStrip(level, key)}
-  <div class="level-head"><h1>Level ${level} <span>· ${METRICS[key].label}${METRICS[key].note ? ` (${METRICS[key].note})` : ""}, ${METRICS[key].unit}</span></h1></div>
+  <div class="level-head"><h1>${lvlName(level)} <span>· ${METRICS[key].label}${METRICS[key].note ? ` (${METRICS[key].note})` : ""}, ${METRICS[key].unit}</span></h1></div>
   <div class="metric-tabs scroll-x" role="group" aria-label="Measure">${metricTabs}</div>
   ${levelSummary(level, key)}
   <div class="seg m-only" role="group" aria-label="Show as">${["list", "plan"].map((v) =>
@@ -225,11 +228,20 @@ function viewLevel(level) {
   <div class="level-body mview-${state.mview}">
   ${groupedList(monitors, key)}
   <div class="level-layout">
-    <div><div class="plan-wrap${state.zoom ? " zoomed" : ""}"><button type="button" class="zoom-btn m-only" data-zoom>${state.zoom ? "Fit to screen" : "⤢ Zoom in"}</button><div class="plan"><img src="assets/levels/level-${level}.png" alt="Level ${level} floor plan">${dots}</div></div>
+    <div><div class="plan-wrap${state.zoom ? " zoomed" : ""}"><button type="button" class="zoom-btn m-only" data-zoom>${state.zoom ? "Fit to screen" : "⤢ Zoom in"}</button><div class="plan"><img src="assets/levels/level-${level}.png" alt="${lvlName(level)} floor plan">${dots}</div></div>
       <div class="legend small" style="margin-top:12px">${legend}</div>
-      <p class="muted small">${level >= 7 ? "Rooms from the monitor deployment list (9 Dec 2026). Position within each room and space use are approximate." : "Monitor positions are assumed for this prototype."}</p></div>
+      <p class="muted small">${+level >= 7 ? "Rooms from the monitor deployment list (9 Dec 2026). Position within each room and space use are approximate." : "Monitor positions are assumed for this prototype."}</p></div>
     <div class="card desk-list" style="padding:12px"><div class="zone-head">${monitors.length} monitors</div><div class="space-list">${rows}</div></div>
   </div></div>`;
+}
+
+/** A level with no monitors yet (B, 9, 10, 11): the plan only. */
+function viewEmptyLevel(level, key) {
+  return `
+  ${levelStrip(level, key)}
+  <div class="level-head"><h1>${lvlName(level)}</h1></div>
+  <p class="muted">No air quality monitors on this level yet. The floor plan is shown for reference.</p>
+  <div class="plan-wrap"><div class="plan"><img src="assets/levels/level-${level}.png" alt="${lvlName(level)} floor plan"></div></div>`;
 }
 
 /* ---------- phone-only parts of the level view ---------- */
@@ -244,7 +256,7 @@ function levelStatusNow(level, key) {
 
 function levelStrip(level, key) {
   return `<nav class="level-strip m-only" aria-label="Choose level">${LEVELS.map((l) =>
-    `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}"${l === level ? ' aria-current="page"' : ""}>L${l}<i class="lvl-bar st-${levelStatusNow(l, key)}"></i></a>`).join("")}</nav>`;
+    `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}"${l === level ? ' aria-current="page"' : ""}>${lvlShort(l)}<i class="lvl-bar st-${levelStatusNow(l, key)}"></i></a>`).join("")}</nav>`;
 }
 
 function levelSummary(level, key) {
@@ -254,7 +266,7 @@ function levelSummary(level, key) {
       <div class="small">Comfort information only; the proposed standard sets no limit.</div></div>`;
   }
   const s = timeShares(monitors, key, PERIODS.today);
-  return `<div class="lsum m-only"><div class="small muted">Level ${level} · ${METRICS[key].label} · today</div>
+  return `<div class="lsum m-only"><div class="small muted">${lvlName(level)} · ${METRICS[key].label} · today</div>
     <div class="verdict-value">${metPct(s)}%<small> meets standard</small></div>${timeMeter(s)}
     <div class="muted small">${monitors.length} monitors · last updated ${DATA.times[NOW]}</div></div>`;
 }
@@ -380,7 +392,7 @@ function bindCharts() {
 function render() {
   const [, route, param] = (location.hash || "#/overview").split("/");
   charts.length = 0;
-  const level = LEVELS.includes(+param) ? +param : 8;
+  const level = LEVELS.includes(param) ? param : "8";
   if (route === "level" && !hasMetricOnLevel(level, state.metric)) state.metric = "co2";
   $("#view").innerHTML = route === "level" ? viewLevel(level) : route === "space" ? viewSpace(param) : route === "3d" ? window.View3D.html() : viewOverview();
   if (route === "3d") window.View3D.mount();
@@ -388,8 +400,10 @@ function render() {
   const levelNav = $("#level-nav");
   levelNav.hidden = $("#level-sep").hidden = route !== "level";
   levelNav.innerHTML = route === "level" ? [...LEVELS].reverse().map((l) =>
-    `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}">L${l}</a>`).join("") : "";
+    `<a href="#/level/${l}" class="${l === level ? "is-active" : ""}">${lvlShort(l)}</a>`).join("") : "";
   $("#dot-card").hidden = true;
+  const strip = $(".level-strip"), on = strip && strip.querySelector(".is-active");   // keep the current level in sight on phones
+  if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
   document.querySelectorAll(".scroll-x, .level-strip").forEach((row) => {
     const mark = () => row.classList.toggle("has-more", row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
     mark(); row.addEventListener("scroll", mark, { passive: true });

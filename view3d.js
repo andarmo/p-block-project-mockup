@@ -29,19 +29,26 @@
   const FW = FRAME.x1 - FRAME.x0, FH = FRAME.y1 - FRAME.y0;
   const pctX = (x) => ((x - FRAME.x0) / FW) * 100, pctY = (y) => ((y - FRAME.y0) / FH) * 100;
 
-  const LABEL = { good: "Meets standard", warning: "Close to limit", critical: "Above standard", offline: "Offline" };
-  const ORDER = ["critical", "warning", "offline", "good"];
-  const statusOf = (v) => (v == null ? "offline" : v > 800 ? "critical" : v >= 700 ? "warning" : "good");   // CO2: limit 800 ppm, close from 87.5 %
-  const monitors = (id) => DATA.monitors.filter((m) => String(m.level) === id).map((m) => ({ ...m, v: m.series.co2[NOW], s: statusOf(m.series.co2[NOW]) }));
+  /* Measures, limits and status rules come from app.js (METRICS, valueAt, statusOf, hasMetric, fmt), so the 3D view
+     shows exactly what the level pages show: CO2, PM2.5 (1-hour average), CO (8-hour average), temperature and humidity. */
+  const LABEL = { good: "Meets standard", warning: "Close to limit", critical: "Above standard", offline: "Offline", info: "No IAQ limit" };
+  const ORDER = ["critical", "warning", "offline", "good", "info"];
+  const M = () => METRICS[state.metric];
+  const show = (v) => (v == null ? "off" : fmt(v, M().decimals));
+  const monitors = (id) => DATA.monitors.filter((m) => (id == null || String(m.level) === id) && hasMetric(m, state.metric))
+    .map((m) => { const v = valueAt(m, state.metric); return { ...m, v, s: statusOf(state.metric, v) }; });
+  const what = () => `${M().label}${M().note ? ` (${M().note})` : ""}, ${M().unit} · ${DATA.times[NOW]}`;
   const short = (f) => (f.id === "B" ? "B" : "L" + f.id);
 
-  const state = { selected: null, mode: "building", rot: -32, tilt: 58, spread: false, focus: null, view: null, fit: null };
+  const state = { metric: "co2", selected: null, mode: "building", rot: -32, tilt: 58, spread: false, focus: null, view: null, fit: null };
   let scene, building, stack, BW, BH;
 
   function html() {
     return `<div class="v3d">
       <div class="v3d-head"><h1>P Block 3D view</h1>
-        <p class="muted small">All levels of the building, stacked. Each point is a monitor coloured by its CO₂ reading at ${DATA.times[NOW]}. Drag to rotate, click a level to see it from above.</p></div>
+        <p class="muted small">All levels of the building, stacked. Each point is a monitor coloured by the chosen measure at ${DATA.times[NOW]}. Drag to rotate, click a level to see it from above.</p>
+        <div class="metric-tabs scroll-x" role="group" aria-label="Measure">${Object.entries(METRICS).map(([k, m]) =>
+          `<button type="button" data-3d-metric="${k}" class="${k === state.metric ? "is-active" : ""}">${m.short ? `<span class="lbl-full">${m.label}</span><span class="lbl-short">${m.short}</span>` : m.label}</button>`).join("")}</div></div>
       <div class="v3d-wrap">
         <div class="scene" id="scene3d">
           <div class="building"><div class="stack"></div></div>
@@ -98,8 +105,8 @@
       const [a, b, c, d] = f.crop;
       const pins = monitors(f.id).map((m) => {
         const [x, y] = toRef(f, a + (m.x / 100) * (c - a), b + (m.y / 100) * (d - b));
-        return `<span class="pin p-${m.s}${state.focus === m.id ? " focus" : ""}" data-3d-pin="${m.id}" title="${m.room}: ${m.v == null ? "offline" : Math.round(m.v) + " ppm"}"
-          style="left:${pctX(x)}%;top:${pctY(y)}%">${m.v == null ? "off" : Math.round(m.v)}</span>`;
+        return `<span class="pin p-${m.s}${state.focus === m.id ? " focus" : ""}" data-3d-pin="${m.id}" title="${m.room}: ${m.v == null ? "offline" : show(m.v) + " " + M().unit}"
+          style="left:${pctX(x)}%;top:${pctY(y)}%">${show(m.v)}</span>`;
       }).join("");
       return `<div class="floor${i === sel ? " is-selected" : ""}" style="--i:${i};--lift:${lift}px">
         <div class="slab" data-3d-floor="${f.id}" style="${box}"><img src="${IMG}level-${f.id}.png" alt=""><span class="tag">${short(f)}</span></div>${pins}</div>`;
@@ -116,20 +123,22 @@
     const chips = (list) => ORDER.map((s) => [s, list.filter((x) => x === s).length]).filter(([, n]) => n)
       .map(([s, n]) => `<span class="chip"><i class="st3 p-${s}"></i>${n} ${LABEL[s].toLowerCase()}</span>`).join("");
     const detail = panel.querySelector(".detail3d");
+    const noLimit = M().limit == null ? `<p class="muted small">Comfort information only; the proposed standard sets no limit.</p>` : "";
     if (state.selected == null) {
-      detail.innerHTML = `<div class="muted small">Whole building · CO₂ · ${DATA.times[NOW]}</div><h2>P Block</h2>
-        <div class="counts">${chips(DATA.monitors.map((m) => statusOf(m.series.co2[NOW])))}</div>
-        <p class="muted small">${FLOORS.length} levels · ${DATA.monitors.length} monitors. Choose a level to see it from above.</p>`;
+      const all = monitors(null);
+      detail.innerHTML = `<div class="muted small">Whole building · ${what()}</div><h2>P Block</h2>
+        <div class="counts">${chips(all.map((m) => m.s))}</div>${noLimit}
+        <p class="muted small">${FLOORS.length} levels · ${all.length} monitors measure ${M().label}. Choose a level to see it from above.</p>`;
       return;
     }
     const f = FLOORS.find((x) => x.id === state.selected);
     const list = monitors(f.id).sort((p, q) => ORDER.indexOf(p.s) - ORDER.indexOf(q.s) || (q.v ?? 0) - (p.v ?? 0));
-    detail.innerHTML = `<div class="muted small">CO₂ · ${DATA.times[NOW]}</div><h2>${f.label}</h2>
-      ${list.length ? `<div class="counts">${chips(list.map((m) => m.s))}</div>
+    detail.innerHTML = `<div class="muted small">${what()}</div><h2>${f.label}</h2>
+      ${list.length ? `<div class="counts">${chips(list.map((m) => m.s))}</div>${noLimit}
       <div class="rooms3d">${list.map((m) => `<div class="room3d${state.focus === m.id ? " focus" : ""}" data-3d-pin="${m.id}">
         <span><i class="st3 p-${m.s}"></i>${m.room} <small>· ${m.use}</small></span>
-        <span><b>${m.v == null ? "–" : Math.round(m.v)}</b>${state.focus === m.id ? ` <a href="#/space/${m.id}" class="open3d">Open ›</a>` : ""}</span></div>`).join("")}</div>`
-      : `<p class="muted small">No monitors on this level yet.</p>`}`;
+        <span><b>${fmt(m.v, M().decimals)}</b>${state.focus === m.id ? ` <a href="#/space/${m.id}" class="open3d">Open ›</a>` : ""}</span></div>`).join("")}</div>`
+      : `<p class="muted small">No ${M().label} monitors on this level.</p>`}`;
   }
 
   const render = () => { renderStack(); renderPanel(); };
@@ -207,6 +216,12 @@
     if (zb) { zoomAt(zb.dataset["3dZoom"] === "in" ? 1.5 : 1 / 1.5); return; }
     if (e.target.closest("[data-3d-fit]")) { state.view = null; camera(); return; }
     if (e.target.closest("a")) return;   // "Open ›" goes to the room page
+    const mb = e.target.closest("[data-3d-metric]");
+    if (mb) {
+      state.metric = mb.dataset["3dMetric"];
+      document.querySelectorAll("[data-3d-metric]").forEach((b) => b.classList.toggle("is-active", b === mb));
+      render(); return;
+    }
     const pin = e.target.closest("[data-3d-pin]");
     if (pin) { const m = DATA.monitors.find((x) => x.id === pin.dataset["3dPin"]); openFloor(String(m.level), m.id); return; }
     const floor = e.target.closest("[data-3d-floor]");
