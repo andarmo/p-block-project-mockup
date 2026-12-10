@@ -1,4 +1,4 @@
-/* P Block Live Data – Prototype 4. Plain JS, no dependencies. All data simulated. */
+/* P Block Live Data – Prototype 5. Plain JS, no dependencies. All data simulated. */
 const DATA = window.PBLOCK_DATA;
 const NOW = DATA.now;
 const LEVELS = [8, 7, 6, 5, 4, 3, 2, 1];
@@ -190,7 +190,7 @@ function viewOverview() {
     <div class="metric-tabs" role="group" aria-label="Measure shown by level">${levelTabs}</div></div>
   <div class="card level-stack">${rows}</div>
   <div class="more-actions">
-    <button type="button" class="btn ghost" data-open-modal="modal">P Block Digital Twin (coming soon)</button>
+    <a class="btn ghost" href="#/3d">P Block 3D view</a>
   </div>`;
 }
 
@@ -382,7 +382,8 @@ function render() {
   charts.length = 0;
   const level = LEVELS.includes(+param) ? +param : 8;
   if (route === "level" && !hasMetricOnLevel(level, state.metric)) state.metric = "co2";
-  $("#view").innerHTML = route === "level" ? viewLevel(level) : route === "space" ? viewSpace(param) : viewOverview();
+  $("#view").innerHTML = route === "level" ? viewLevel(level) : route === "space" ? viewSpace(param) : route === "3d" ? window.View3D.html() : viewOverview();
+  if (route === "3d") window.View3D.mount();
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === (route === "space" ? "level" : route || "overview")));
   const levelNav = $("#level-nav");
   levelNav.hidden = $("#level-sep").hidden = route !== "level";

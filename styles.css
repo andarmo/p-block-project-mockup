@@ -1,4 +1,4 @@
-/* Prototype 4 – styled after pblockproject.com (thrive-two theme). */
+/* Prototype 5 – styled after pblockproject.com (thrive-two theme). */
 @font-face { font-family: Urbane; font-weight: 300; font-display: swap; src: url("https://pblockproject.com/wp-content/themes/thrive-two/assets/fonts/urbane/urbane_300_normal.woff2") format("woff2"); }
 @font-face { font-family: Urbane; font-weight: 500; font-display: swap; src: url("https://pblockproject.com/wp-content/themes/thrive-two/assets/fonts/urbane/urbane_500_normal.woff2") format("woff2"); }
 @font-face { font-family: Urbane; font-weight: 600; font-display: swap; src: url("https://pblockproject.com/wp-content/themes/thrive-two/assets/fonts/urbane/urbane_600_normal.woff2") format("woff2"); }
@@ -236,7 +236,7 @@ ul.notes { line-height: 1.6; padding-left: 20px; }
 .back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 400; color: var(--navy); }
 .back-link:hover { border-color: var(--navy); }
 
-/* ---------- Prototype 4: phones ---------- */
+/* ---------- Prototype 5: phones ---------- */
 .kpi-value small, .verdict-value small { display: inline-block; line-height: 1.3; margin-left: .25em; }
 .m-only, .burger, .lbl-short { display: none; }
 .dot-card[hidden] { display: none; }
@@ -331,4 +331,71 @@ ul.notes { line-height: 1.6; padding-left: 20px; }
   .footer-bottom { gap: 16px; }
   .footer-bottom p { font-size: .9rem; }
   .social { flex: none; }
+}
+
+/* ---------- Prototype 5: P Block 3D view (view3d.js) ---------- */
+.v3d-head h1 { margin-bottom: 4px; }
+.v3d-head p { margin: 0 0 16px; max-width: 760px; }
+.v3d-wrap { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+.v3d .scene { position: relative; height: 680px; border-radius: 28px; overflow: hidden; perspective: 2600px; cursor: grab; user-select: none; touch-action: none;
+  background: radial-gradient(ellipse at 50% 40%, #fbfbfc 0%, #eef0f4 70%, #e5e8ee 100%); }
+.v3d .scene.dragging, .v3d .floor-mode.live { cursor: grabbing; }
+.v3d .building { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d;
+  transform: translate(var(--panx, 0px), var(--pany, 0px)) scale(var(--zoom, 1)) rotateX(var(--tilt, 58deg)) rotateZ(var(--rot, -32deg));
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.v3d .dragging .building, .v3d .live .building { transition: none; }
+.v3d .stack { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--floors) * var(--gap) * -0.5)); }
+.v3d .floor { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none;
+  transform: translateZ(calc(var(--i) * var(--gap) + var(--lift, 0px))); transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+.v3d .slab { position: absolute; pointer-events: auto; cursor: pointer; background: rgba(255, 255, 255, .45); border: 1px solid #b9bfcc; border-radius: 3px; transition: box-shadow .2s, background .3s; }
+.v3d .slab img { width: 100%; height: 100%; display: block; opacity: .75; mix-blend-mode: multiply; pointer-events: none; }
+.v3d .slab:hover { box-shadow: 0 0 0 2px var(--green); }
+.v3d .tag { position: absolute; right: calc(100% + 8px); top: 0; font-size: 13px; font-weight: 600; color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; pointer-events: none; white-space: nowrap; }
+.v3d .pin { position: absolute; width: 13px; height: 13px; border-radius: 50%; transform: translate(-50%, -50%) translateZ(1px); display: grid; place-items: center;
+  box-shadow: 0 0 0 2px #fff, 0 0 10px 2px rgba(0, 0, 0, .15); pointer-events: auto; cursor: pointer; color: #fff; font-size: 0; font-weight: 600; }
+.v3d .pin.focus { box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px rgba(255, 255, 255, .9); z-index: 3; }
+.v3d .p-good { background: var(--good); } .v3d .p-warning { background: var(--warning); } .v3d .p-critical { background: var(--critical); } .v3d .p-offline { background: var(--nodata); }
+/* Level seen from above: the others disappear, markers grow and show their value at a constant screen size */
+.v3d .floor-mode .floor:not(.is-selected) { opacity: 0; }
+.v3d .floor-mode .floor:not(.is-selected) * { pointer-events: none; }
+.v3d .floor-mode .tag { display: none; }
+.v3d .floor-mode .is-selected .slab { background: #fff; box-shadow: 0 10px 40px rgba(21, 25, 52, .12); cursor: grab; }
+.v3d .floor-mode .slab img { opacity: .9; }
+.v3d .floor-mode .pin { width: auto; height: calc(20px * var(--inv)); min-width: calc(32px * var(--inv)); padding: 0 calc(5px * var(--inv)); border-radius: 999px;
+  font-size: calc(11px * var(--inv)); box-shadow: 0 0 0 calc(2px * var(--inv)) #fff, 0 2px 8px rgba(0, 0, 0, .2); }
+.v3d .floor-mode .pin.p-warning { color: #111; }
+.v3d .floor-mode .pin.focus { box-shadow: 0 0 0 calc(3px * var(--inv)) var(--navy), 0 0 0 calc(6px * var(--inv)) #fff; }
+.v3d .controls { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.v3d .controls button, .v3d .back3d { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--navy); }
+.v3d .controls button.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.v3d .back3d { position: absolute; left: 16px; top: 16px; padding: 9px 18px; font-size: .95rem; box-shadow: 0 4px 16px rgba(21, 25, 52, .1); }
+.v3d .scene:not(.floor-mode) .back3d, .v3d .floor-mode .controls, .v3d .scene:not(.floor-mode) .zoomctl, .v3d .scene:not(.floor-mode) .floor-title { display: none; }
+.v3d .zoomctl { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.v3d .zoomctl button { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-size: 1.2rem; color: var(--navy); cursor: pointer; box-shadow: 0 4px 16px rgba(21, 25, 52, .08); }
+.v3d .zoomctl button[data-3d-fit] { font-size: .7rem; }
+.v3d .floor-title { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 1.1rem; font-weight: 500; color: var(--navy); background: rgba(255, 255, 255, .85); padding: 6px 16px; border-radius: 999px; white-space: nowrap; }
+.v3d .hint { position: absolute; right: 16px; top: 14px; font-size: .8rem; color: var(--muted); background: rgba(255, 255, 255, .8); padding: 4px 10px; border-radius: 999px; }
+.panel3d { border: 1px solid var(--line); border-radius: 24px; padding: 18px; }
+.panel3d .lvl-buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 14px; }
+.panel3d .lvl-buttons button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 0; font: inherit; font-size: .82rem; cursor: pointer; color: var(--navy); }
+.panel3d .lvl-buttons button.is-active { border-color: var(--navy); font-weight: 600; box-shadow: inset 0 0 0 1px var(--navy); }
+.panel3d h2 { font-size: 1.4rem; margin: 6px 0 2px; }
+.panel3d .counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.rooms3d { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+.room3d { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line); font-size: .9rem; cursor: pointer; }
+.room3d:first-child { border-top: 0; }
+.room3d:hover, .room3d.focus { background: var(--bg-soft); }
+.room3d small { color: var(--muted); }
+.open3d { font-size: .8rem; margin-left: 6px; }
+.st3 { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 8px 0 2px; vertical-align: middle; }
+.note3d { font-size: .8rem; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 1000px) { .v3d-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .v3d .scene { height: 460px; border-radius: 20px; }
+  .v3d .hint { display: none; }
+  .v3d .floor-title { top: 62px; font-size: .95rem; }
+  .v3d .back3d { left: 10px; top: 10px; }
+  .v3d .controls { left: 10px; bottom: 10px; }
+  .v3d .controls button { padding: 6px 10px; font-size: .8rem; }
+  .v3d .tag { font-size: 10px; padding: 1px 5px; }
 }

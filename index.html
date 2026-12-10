@@ -37,6 +37,7 @@
   <nav class="pill-tabs" aria-label="Live data sections">
     <a href="#/overview" data-nav="overview">Building</a>
     <a href="#/level/8" data-nav="level">Levels</a>
+    <a href="#/3d" data-nav="3d">3D view</a>
     <span class="sep" id="level-sep" hidden></span>
     <span class="level-links" id="level-nav" role="group" aria-label="Choose level" hidden></span>
   </nav>
@@ -68,18 +69,11 @@
   </div>
 </footer>
 
-<div class="modal" id="modal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <h2 id="modal-title">3D digital twin</h2>
-    <p>A future option: open the same live readings inside the P Block digital twin being built by the Digital Engineering team. It sits alongside the floor plans rather than replacing them.</p>
-    <p class="muted">Not part of this prototype.</p>
-    <button type="button" class="btn" data-close>Close</button>
-  </div>
-</div>
 <div class="tooltip" id="tooltip" hidden></div>
 <div class="dot-card" id="dot-card" role="dialog" aria-label="Room details" hidden></div>
 
-<script src="data.js?v=20261210"></script>
-<script src="app.js?v=20261210"></script>
+<script src="data.js?v=20261210b"></script>
+<script src="view3d.js?v=20261210b"></script>
+<script src="app.js?v=20261210b"></script>
 </body>
 </html>
