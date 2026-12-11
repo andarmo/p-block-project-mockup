@@ -33,36 +33,56 @@ CROPS = {1: (640, 210, 2060, 1445), 2: (535, 205, 2060, 1445), 3: (600, 455, 206
 # Levels 7-8: real monitor ids and rooms from QUT_AirGradient_Device_deploy_List_9Dec2026.xlsx; x, y = room label
 # position in the PDF plan; space use is assumed. Level 7 was deployed on 9 Dec 2026.
 # A45-5124 has data in the 5-6 Dec export but no room in the list, so it is left off the plan.
+# Space uses confirmed by Andres (11 Dec 2026): B00A parking, B80A mechanical riser, 100A parking, 100 circulation space
+# in front of the lift, 180A and 199F mechanical plant rooms. Level 2 (Planon room types): 201, 202, 202F indoor sporting
+# facilities incl. swimming pool; 208 bicycle storage; 228 and 239 storerooms; 230 dry research laboratory; 200C garage/loading
+# bay; 299V mechanical plant; 206, 200A, 200B circulation; 200 staff and student services; 299Q substation; 294A/294B
+# accessible toilets; 205A retail. The 228 and 208 monitors were moved to 200 and 205A.
+# Level 3: 301, 306, 323, 324, 333, 370C, 370D public services (food outlets, pharmacy...); 399A, 399F mechanical plant;
+# 303 building and grounds workshop; 399L fire riser (its outline is 325's); 399G switch room; 300 circulation; 301E storeroom.
+# Planon room-type maps (11 Dec 2026): on level 3, 301, 306, 323, 333, 370D are retail and 324, 325, 370C dining areas;
+# on level 2, 200 is a waiting area and 205, 205A, 245 retail. The 399A monitor was moved to 370C. Level 4: 421 lecture theatre > 100 seats; 419, 413, 413A collaborative technology-enabled
+# teaching rooms; 410 seminar/tutorial/classroom (31-69 seats); 403, 401 circulation; 401G open study (the 403 monitor was
+# moved there). Level 5: 514 lecture theatre > 100 seats; 512 lecture theatre < 100 seats; 502, 504, 505, 506 collaborative
+# technology-enabled teaching rooms; 500D, 501, 501F, 501G circulation; 506A collaborative teaching room.
+# Level 6: 636 wet research lab; 638 meeting/board room; 602 open plan (professional staff); 605, 617B open plan (research
+# staff); 624, 629, 620 dry research labs; 614 dry lab (instruments); 650, 600M veranda/balcony; 600B circulation.
+# Level 7: 701, 702B open plan (postgraduate students); 703 open plan (research staff); 706-709, 716-720, 739-743 offices;
+# 710, 721, 725, 726, 732, 737 meeting/board rooms; 727-731 offices; 724 open plan (professional staff); 701A, 701B, 703A,
+# 703B open plan (postgraduate students); 702 general common room.
+# Level 8 from the Planon "Room Type" space map of 11 Dec 2026: 801 (and 806-812) under refurbishment; 802, 803, 803A open plan
+# professional staff; 803B, 802B open plan postgraduate students; 825, 826, 832, 837 meeting rooms; 827-831 offices professional
+# staff; 839-843 offices academic staff; 813, 814, 818, 820, 821, 834, 835 dry research labs; 824 wet research lab.
 MONITORS = [
-    (8, "P803", "Open-plan office", "B3-b2ac", 940, 1114, "open_kitchen"),
-    (8, "P801", "Open-plan office", "B4-6160", 1085, 481, "open"),
-    (8, "P843", "Office", "A1-702c", 866, 992, "office"),
-    (8, "P842", "Office", "A2-07dc", 919, 992, "office"),
-    (8, "P841", "Office", "A3-8fb4", 972, 992, "office"),
-    (8, "P840", "Office", "A4-a75c", 1025, 992, "office"),
-    (8, "P839", "Office", "A5-791c", 1078, 992, "office"),
+    (8, "P803", "Open-plan office (professional staff)", "B3-b2ac", 940, 1114, "open_kitchen"),
+    (8, "P801", "Under refurbishment", "B4-6160", 1085, 481, "open"),
+    (8, "P843", "Office (academic staff)", "A1-702c", 866, 992, "office"),
+    (8, "P842", "Office (academic staff)", "A2-07dc", 919, 992, "office"),
+    (8, "P841", "Office (academic staff)", "A3-8fb4", 972, 992, "office"),
+    (8, "P840", "Office (academic staff)", "A4-a75c", 1025, 992, "office"),
+    (8, "P839", "Office (academic staff)", "A5-791c", 1078, 992, "office"),
     (8, "P837", "Meeting room", "A6-b994", 1135, 983, "meeting"),
     (8, "P832", "Meeting room", "A7-1028", 1548, 983, "meeting"),
-    (8, "P831", "Office", "A8-2a78", 1607, 992, "office"),
-    (8, "P830", "Office", "A9-9ce4", 1660, 992, "office"),
-    (8, "P829", "Office", "A10-12c0", 1713, 992, "office"),
-    (8, "P828", "Office", "A11-6e14", 1766, 992, "office"),
-    (8, "P827", "Office", "A12-1084", 1819, 992, "office"),
-    (8, "P826", "Office", "A13-0274", 1886, 1009, "office"),
-    (8, "P825", "Office", "A14-f620", 1886, 957, "office"),
-    (7, "P701", "Open-plan office", "B5-2c00", 1422, 553, "open"),
-    (7, "P703", "Open-plan office", "B6-4b6c", 1342, 1201, "open"),
-    (7, "P702B", "Office", "A15-191c", 1977, 1261, "office"),
+    (8, "P831", "Office (professional staff)", "A8-2a78", 1607, 992, "office"),
+    (8, "P830", "Office (professional staff)", "A9-9ce4", 1660, 992, "office"),
+    (8, "P829", "Office (professional staff)", "A10-12c0", 1713, 992, "office"),
+    (8, "P828", "Office (professional staff)", "A11-6e14", 1766, 992, "office"),
+    (8, "P827", "Office (professional staff)", "A12-1084", 1819, 992, "office"),
+    (8, "P826", "Meeting room", "A13-0274", 1886, 1009, "meeting"),
+    (8, "P825", "Meeting room", "A14-f620", 1886, 957, "meeting"),
+    (7, "P701", "Open-plan (postgraduate students)", "B5-2c00", 1422, 553, "open"),
+    (7, "P703", "Open-plan office (research staff)", "B6-4b6c", 1342, 1201, "open"),
+    (7, "P702B", "Open-plan (postgraduate students)", "A15-191c", 1977, 1261, "open"),
     (7, "P706", "Office", "A16-5e3c", 865, 663, "office"),
     (7, "P707", "Office", "A17-05fc", 919, 663, "office"),
-    (7, "P710", "Office", "A20-f750", 1087, 658, "office"),
+    (7, "P710", "Meeting room", "A20-f750", 1087, 658, "meeting"),
     (7, "P716", "Office", "A21-e678", 1607, 663, "office"),
     (7, "P717", "Office", "A22-d0b0", 1660, 663, "office"),
     (7, "P719", "Office", "A24-ff60", 1766, 663, "office"),
-    (7, "P721", "Office", "A27-87d4", 1886, 664, "office"),
-    (7, "P724", "Office", "A28-0cd4", 1857, 877, "office"),
-    (7, "P725", "Office", "A29-4c74", 1886, 1074, "office"),
-    (7, "P726", "Office", "A30-01ec", 1886, 1126, "office"),
+    (7, "P721", "Meeting room", "A27-87d4", 1886, 664, "meeting"),
+    (7, "P724", "Open-plan office (professional staff)", "A28-0cd4", 1857, 877, "open"),
+    (7, "P725", "Meeting room", "A29-4c74", 1886, 1074, "meeting"),
+    (7, "P726", "Meeting room", "A30-01ec", 1886, 1126, "meeting"),
     (7, "P729", "Office", "A33-77c4", 1713, 1109, "office"),
     (7, "P730", "Office", "A34-258c", 1660, 1109, "office"),
     (7, "P731", "Office", "A35-d07c", 1607, 1109, "office"),
@@ -70,42 +90,43 @@ MONITORS = [
     (7, "P737", "Meeting room", "A37-0d74", 1135, 1100, "meeting"),
     (7, "P739", "Office", "A38-f818", 1078, 1109, "office"),
     (7, "P742", "Office", "A41-1958", 919, 1109, "office"),
-    (6, "636", "Meeting room", "A", 890, 750, "meeting"),
+    (6, "636", "Wet laboratory (research)", "A", 890, 750, "open"),
     (6, "638", "Meeting room", "A", 1055, 720, "meeting"),
-    (6, "602", "Open-plan office", "A", 1335, 750, "open"),
-    (6, "605", "Open-plan office", "B", 1600, 750, "open"),
-    (6, "624", "Meeting room", "A", 1280, 1285, "meeting"),
-    (6, "629", "Office", "A", 1025, 1375, "office"),
-    (6, "614", "Office", "A", 1925, 745, "office"),
-    (5, "514", "Lecture theatre", "B", 1115, 335, "lecture"),
-    (5, "512", "Lecture theatre", "A", 1045, 745, "lecture"),
-    (5, "506", "Teaching room", "A", 975, 1295, "meeting"),
-    (5, "502", "Study space", "A", 1790, 795, "open"),
-    (5, "504", "Teaching room", "A", 1540, 1415, "meeting"),
-    (4, "421", "Lecture theatre", "B", 1025, 365, "lecture"),
-    (4, "419", "Teaching room", "A", 945, 755, "meeting"),
-    (4, "413", "Teaching room", "A", 895, 1255, "meeting"),
-    (4, "410", "Lecture theatre", "A", 1220, 1335, "lecture"),
-    (4, "403", "Study space", "A", 1250, 1075, "open"),
-    (3, "306", "Laboratory", "B", 890, 1395, "open"),
-    (3, "301", "Laboratory", "A", 1160, 745, "open"),
-    (3, "323", "Meeting room", "A", 1300, 850, "meeting"),
-    (3, "399A", "Laboratory", "A", 815, 980, "open"),
-    (3, "333", "Office", "A", 1140, 1190, "office"),
-    (2, "202", "Foyer", "C", 1170, 1125, "foyer"),
-    (2, "201", "Exhibition hall", "A", 1720, 905, "lecture"),
-    (2, "202F", "Study space", "A", 1175, 1315, "open"),
-    (2, "230", "Meeting room", "A", 1250, 580, "meeting"),
-    (2, "228", "Meeting room", "A", 1075, 585, "meeting"),
-    (2, "208", "Laboratory", "A", 705, 895, "open"),
+    (6, "602", "Open-plan office (professional staff)", "A", 1335, 750, "open"),
+    (6, "605", "Open-plan office (research and professional staff)", "B", 1600, 750, "open"),
+    (6, "624", "Dry laboratory (research)", "A", 1280, 1285, "open"),
+    (6, "629", "Dry laboratory (research)", "A", 1025, 1375, "open"),
+    (6, "614", "Instrument laboratory", "A", 1925, 745, "office"),
+    (5, "514", "Lecture theatre (100+ seats)", "B", 1115, 335, "lecture"),
+    (5, "512", "Lecture theatre (under 100 seats)", "A", 1045, 745, "lecture"),
+    (5, "506", "Collaborative teaching room", "A", 975, 1295, "meeting"),
+    (5, "502", "Collaborative teaching room", "A", 1790, 795, "meeting"),
+    (5, "504", "Collaborative teaching room", "A", 1540, 1415, "meeting"),
+    (4, "421", "Lecture theatre (100+ seats)", "B", 1025, 365, "lecture"),
+    (4, "419", "Collaborative teaching room", "A", 945, 755, "meeting"),
+    (4, "413", "Collaborative teaching room", "A", 895, 1255, "meeting"),
+    (4, "410", "Seminar room (31-69 seats)", "A", 1220, 1335, "meeting"),
+    (4, "401G", "Open study", "A", 1397, 1276, "open"),
+    (3, "306", "Retail", "B", 890, 1395, "open"),
+    (3, "301", "Retail", "A", 1160, 745, "open"),
+    (3, "323", "Retail", "A", 1300, 850, "open"),
+    (3, "370C", "Dining area", "A", 1202, 1472, "open"),
+    (3, "333", "Retail", "A", 1140, 1190, "office"),
+    (2, "202", "Indoor sports facility", "C", 1170, 1125, "foyer"),
+    (2, "201", "Indoor sports facility", "A", 1720, 905, "lecture"),
+    (2, "202F", "Indoor sports facility", "A", 1175, 1315, "open"),
+    (2, "230", "Dry laboratory (research)", "A", 1250, 580, "open"),
+    (2, "200", "Waiting area", "A", 1392, 965, "foyer"),
+    (2, "205A", "Retail", "A", 745, 1195, "open"),
     (1, "100A (north)", "Car park", "C", 1180, 645, "carpark"),
     (1, "100A (south)", "Car park", "C", 1180, 1205, "carpark"),
-    (1, "100", "Lift lobby", "A", 1460, 930, "foyer"),
-    # Level 9 is mostly plant; 901, 910 and 911 are the only rooms people use (added 11 Dec 2026, uses assumed).
+    (1, "100", "Circulation space", "A", 1460, 930, "foyer"),
+    # Level 9 is mostly plant; 901, 910 and 911 are the only rooms people use (added 11 Dec 2026). Planon room types:
+    # 901 meeting/board room; 910 (and 910A) specialist glasshouse, PC rated; 911 dry lab (instruments).
     # Kept last so the simulated data of the monitors above does not change.
     (9, "901", "Meeting room", "B", 1112, 765, "meeting"),
-    (9, "910", "Workshop", "A", 1535, 832, "office"),
-    (9, "911", "Control room", "A", 1583, 542, "office"),
+    (9, "910", "Glasshouse (PC rated)", "A", 1535, 832, "foyer"),
+    (9, "911", "Instrument laboratory", "A", 1583, 542, "office"),
 ]
 
 # Fictitious monitors shown as offline at NOW_INDEX (no data for the last ~2 hours). Real monitors show their real state.
