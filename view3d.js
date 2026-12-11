@@ -288,10 +288,11 @@
   }
 
   let bound = false;
-  function mount() {
+  function mount(opts = {}) {
     scene = document.getElementById("scene3d");
     cv = scene.querySelector(".cv3d"); ctx = cv.getContext("2d");
-    Object.assign(state, { level: null, focus: null, hover: null, zoom: 1 });
+    // back from a room page: keep the chosen level and room; otherwise start from the whole building
+    Object.assign(state, opts.keep ? { hover: null } : { level: null, focus: null, hover: null, zoom: 1 });
     setView(state.view);
     scene.querySelector("[data-3d-spread]").classList.toggle("is-active", state.spread);
     if (!bound) {

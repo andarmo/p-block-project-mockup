@@ -377,13 +377,24 @@ function statCard(m, key) {
     ${s && totalOf(s) ? `<div class="muted small">${metPct(s)}% of occupied time meets the standard</div>` : ""}</div>`;
 }
 
+/** Back link of a room page: to the view the room was opened from (building, a level or the 3D view), else its level. */
+function backLink(m) {
+  const from = sessionStorage.getItem("pblock-from") || "";
+  const [, route, param] = from.split("/");
+  const [href, text] = route === "overview" ? [from, "Back to the building"]
+    : route === "3d" ? [from, "Back to the 3D view"]
+    : route === "level" && LEVELS.includes(param) ? [from, `Back to ${lvlName(param)}`]
+    : [`#/level/${m.level}`, `Back to ${lvlName(String(m.level))}`];
+  return `<a class="back-link" href="${href}"><span aria-hidden="true">←</span> ${text}</a>`;
+}
+
 function viewSpace(id) {
   const m = DATA.monitors.find((x) => x.id === id);
   if (!m) return `<p>Space not found. <a href="#/overview">Back to the building</a></p>`;
   const offline = m.series.co2[NOW] == null;
   const charts = ["co2", "pm25", "co", "temp", "rh"].filter((key) => hasMetric(m, key));
   return `
-  <a class="back-link" href="#/level/${m.level}"><span aria-hidden="true">←</span> Back to Level ${m.level}</a>
+  ${backLink(m)}
   <div class="level-head"><h1>Room ${m.room} <span>· ${m.use}, Level ${m.level}</span></h1>${periodTabs()}</div>
   <p class="muted small">Monitor ${m.id} (${m.kind}-type) · ${m.real ? `real readings since ${whenLabel(m.since)}; room from the deployment list (9 Dec 2026)` : "simulated readings; location assumed for the prototype"}</p>
   ${offline ? `<div class="alert">${chip("offline")} This monitor has not reported since ${lastSeen(m)}. The charts show its readings up to then.</div>` : ""}
@@ -458,7 +469,7 @@ function render() {
   const level = LEVELS.includes(param) ? param : "8";
   if (route === "level" && !hasMetricOnLevel(level, state.metric)) state.metric = "co2";
   $("#view").innerHTML = route === "level" ? viewLevel(level) : route === "space" ? viewSpace(param) : route === "3d" ? window.View3D.html() : viewOverview();
-  if (route === "3d") window.View3D.mount();
+  if (route === "3d") window.View3D.mount({ keep: state.fromRoom });
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === (route === "space" ? "level" : route || "overview")));
   const levelNav = $("#level-nav");
   levelNav.hidden = $("#level-sep").hidden = route !== "level";
@@ -523,7 +534,10 @@ document.addEventListener("click", (event) => {
   const modal = event.target.closest(".modal");
   if (modal && (event.target.closest("[data-close]") || event.target === modal)) modal.hidden = true;
 });
-window.addEventListener("hashchange", () => {
+window.addEventListener("hashchange", (event) => {
+  const old = new URL(event.oldURL).hash || "#/overview";   // remember where a room page was opened from (kept on reload)
+  if (!old.startsWith("#/space/") && location.hash.startsWith("#/space/")) sessionStorage.setItem("pblock-from", old);
+  state.fromRoom = old.startsWith("#/space/");
   if (!state.keepRoom) { state.roomFocus = null; state.roomMsg = ""; }   // a found room stays marked only on the level it was found on
   state.keepRoom = false;
   render(); window.scrollTo(0, 0);
