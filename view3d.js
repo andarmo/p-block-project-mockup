@@ -78,7 +78,7 @@
           <p class="find-msg muted small" hidden></p>
           <div class="lvl-buttons"></div>
           <div class="detail3d"></div>
-          <p class="note3d">Rooms and their shapes come from the current floor plans, at the floor heights of the P Block building model (2013). Small service spaces (risers, ducts, lift and stair cores) have no 3D shape. Rooms on levels 7–8 come from the monitor deployment list (9 Dec 2026); readings on levels 7–8 are real (3–10 Dec 2026), other levels are simulated.</p>
+          <p class="note3d">Rooms and their shapes come from the current floor plans, at the floor heights of the P Block building model (2013). Rooms on levels 7–8 come from the monitor deployment list (9 Dec 2026); readings on levels 7–8 are real (3–10 Dec 2026), other levels are simulated.</p>
         </aside>
       </div></div>`;
   }
