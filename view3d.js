@@ -1,5 +1,6 @@
 /* P Block 3D view – every room of the building model, drawn in 3D and coloured by its monitor. Plain JS, no libraries.
-   Room shapes come from the 2013 IFC model (assets/pblock-rooms.js: plan polygon in metres, base height z, height h).
+   Room shapes are traced from the current floor plans and placed at the floor heights of the 2013 IFC model
+   (assets/pblock-rooms.js: plan polygon in metres, base height z, height h).
    Measures, limits and status rules come from app.js (METRICS, valueAt, statusOf, hasMetric, fmt).
    window.View3D.html() returns the markup; window.View3D.mount() starts it once the markup is on the page. */
 (() => {
@@ -28,7 +29,7 @@
   const byRoom = {};
   DATA.monitors.forEach((m) => { const k = `${m.level}:${m.room.replace(/^P/, "")}`; (byRoom[k] = byRoom[k] || []).push(m); });
 
-  /* Master list of rooms per level: every room on the current floor plan, plus any room only in the 2013 model */
+  /* Master list of rooms per level: every room on the current floor plan (plus any room with a shape but not on the plan) */
   const roomNo = (c) => { const m = c.match(/^([A-Z]?)(\d+)(.*)$/); return m ? [m[1], +m[2], m[3]] : [c, 0, ""]; };
   const byNo = (a, b) => { const [p, q] = [roomNo(a), roomNo(b)]; return p[0].localeCompare(q[0]) || p[1] - q[1] || p[2].localeCompare(q[2]); };
   const SHAPE = new Map(ROOMS.filter((r) => r.key).map((r) => [r.key, r]));
@@ -77,7 +78,7 @@
           <p class="find-msg muted small" hidden></p>
           <div class="lvl-buttons"></div>
           <div class="detail3d"></div>
-          <p class="note3d">Room list from the current floor plans; room shapes from the P Block building model (2013), so newer rooms have no 3D shape. Rooms on levels 7–8 come from the monitor deployment list (9 Dec 2026); readings on levels 7–8 are real (3–10 Dec 2026), other levels are simulated.</p>
+          <p class="note3d">Rooms and their shapes come from the current floor plans, at the floor heights of the P Block building model (2013). Small service spaces (risers, ducts, lift and stair cores) have no 3D shape. Rooms on levels 7–8 come from the monitor deployment list (9 Dec 2026); readings on levels 7–8 are real (3–10 Dec 2026), other levels are simulated.</p>
         </aside>
       </div></div>`;
   }
@@ -177,7 +178,7 @@
     const row = (key, read) => {
       const [l, code] = key.split(":"), here = state.focus === key;
       const where = state.level ? "" : `, ${lvlShort(l)}`;
-      const note = !SHAPE.has(key) ? "not in 3D model" : !onPlan(l, code) ? "not on current plan" : "";
+      const note = !SHAPE.has(key) ? "no 3D shape" : !onPlan(l, code) ? "not on current plan" : "";
       const right = read ? `<b>${fmt(read.v, M().decimals)}</b>${here ? ` <a href="#/space/${read.m.id}" class="open3d">Open ›</a>` : ""}`
         : `<small>${allocated(key) ? "Monitor coming" : "No monitor"}</small>`;
       return `<div class="room3d${here ? " focus" : ""}" data-3d-room="${key}">
