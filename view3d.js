@@ -27,7 +27,7 @@
   });
   /* Monitors to rooms: monitor room "P716" on level 7 → model room "716" on level 7 */
   const byRoom = {};
-  DATA.monitors.forEach((m) => { const k = `${m.level}:${m.room.replace(/^P/, "")}`; (byRoom[k] = byRoom[k] || []).push(m); });
+  DATA.monitors.forEach((m) => { const k = `${m.level}:${m.room.replace(/^P/, "").replace(/\s*\(.*\)$/, "")}`; (byRoom[k] = byRoom[k] || []).push(m); });
 
   /* Master list of rooms per level: every room on the current floor plan (plus any room with a shape but not on the plan) */
   const roomNo = (c) => { const m = c.match(/^([A-Z]?)(\d+)(.*)$/); return m ? [m[1], +m[2], m[3]] : [c, 0, ""]; };
