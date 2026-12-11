@@ -125,7 +125,9 @@
       }
       faces.push({ q: top, d: top.reduce((a, p) => a + p[2], 0) / n + 0.001, fill, alpha, side: false, r, read });
     });
-    faces.sort((a, b) => a.d - b.d);
+    // lower levels first; on each level its floor slab first, then its rooms back to front (the view always looks from above)
+    const lvIdx = Object.fromEntries(LEVELS.map((l, i) => [l, i]));
+    faces.sort((a, b) => lvIdx[a.r.level] - lvIdx[b.r.level] || (b.r.gross ? 1 : 0) - (a.r.gross ? 1 : 0) || a.d - b.d);
     for (const f of faces) {
       ctx.beginPath(); f.q.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
       ctx.globalAlpha = f.alpha; ctx.fillStyle = f.side ? shade(f.fill, 0.82) : f.fill; ctx.fill();
