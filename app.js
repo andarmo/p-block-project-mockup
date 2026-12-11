@@ -1,4 +1,4 @@
-/* P Block Live Data – Prototype 5. Plain JS, no dependencies. Levels 7–8: real AirGradient readings (3–10 Dec 2026); levels 1–6 simulated. */
+/* P Block Live Data – Prototype 5. Plain JS, no dependencies. Levels 7–8: real AirGradient readings (3–10 Dec 2026); levels 1–6 and 9 simulated. */
 const DATA = window.PBLOCK_DATA;
 const NOW = DATA.now;
 const LEVELS = ["9", "8", "7", "6", "5", "4", "3", "2", "1", "B"]; // top to bottom; B = basement
@@ -281,7 +281,7 @@ function viewLevel(level) {
   <div class="level-layout">
     <div><div class="plan-wrap${state.zoom ? " zoomed" : ""}"><button type="button" class="zoom-btn m-only" data-zoom>${state.zoom ? "Fit to screen" : "⤢ Zoom in"}</button><div class="plan"><img src="assets/levels/level-${level}.png" alt="${lvlName(level)} floor plan">${dots}${roomPin(level)}</div></div>
       <div class="legend small" style="margin-top:12px">${legend}</div>
-      <p class="muted small">${+level >= 7 ? "Rooms from the monitor deployment list (9 Dec 2026). Position within each room and space use are approximate." : "Monitor positions are assumed for this prototype."}</p></div>
+      <p class="muted small">${(level === "7" || level === "8") ? "Rooms from the monitor deployment list (9 Dec 2026). Position within each room and space use are approximate." : "Monitor positions are assumed for this prototype."}</p></div>
     <div class="card desk-list" style="padding:12px"><div class="zone-head">${state.roomList === "all" ? `${roomsOn(level).length} rooms · ${monitors.length} monitors` : `${monitors.length} monitors`}</div><div class="space-list">${rows}</div></div>
   </div></div>`;
 }
