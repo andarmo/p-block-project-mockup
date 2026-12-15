@@ -24,7 +24,7 @@ TEST_DEVICES = {"monitor 1", "monitor 2", "monitor 3"}
 
 # Crop box of each level plan in the 2296-px-wide preview of the PDF render
 # (matches the crop used to make assets/levels/level-N.png).
-CROPS = {1: (640, 210, 2060, 1445), 2: (535, 205, 2060, 1445), 3: (600, 455, 2060, 1560),
+CROPS = {1: (640, 210, 1664, 1445), 2: (535, 205, 1520, 1445), 3: (600, 455, 1526, 1560),
          4: (735, 160, 2060, 1500), 5: (795, 105, 2060, 1560), 6: (795, 110, 2060, 1555),
          7: (795, 240, 2060, 1420), 8: (795, 360, 2060, 1305), 9: (665, 440, 2060, 1220)}
 
@@ -136,6 +136,10 @@ CO2_PEAK_RISE = {"office": (150, 300), "open": (250, 420), "open_kitchen": (300,
                  "lecture": (420, 680), "foyer": (120, 220), "carpark": (40, 90)}
 
 CSV_COLUMNS = {"CO2 (ppm) raw": "co2", "PM2.5 (μg/m³) raw": "pm25", "Temperature (°C) raw": "temp", "Humidity (%) raw": "rh"}
+
+
+# Monitors in rooms past the tower's west wall (the pool wing), outside the project boundary (Robin, 15 Dec 2026)
+OUTSIDE = {(2, "201")}
 
 
 def load_measured(csv_path):
@@ -252,6 +256,8 @@ def main(csv_path, out_path):
         for values in series.values():   # nothing after "now"
             for idx in range(NOW_INDEX + 1, len(values)):
                 values[idx] = None
+        if (level, room) in OUTSIDE:   # generated anyway, so the simulated series of the others stay the same
+            continue
         px, py = to_percent(level, x, y)
         monitors.append({"id": monitor_id, "kind": kind, "level": level, "room": room, "use": use_label,
                          "x": px, "y": py, "real": source in measured, "since": since, "series": series})
